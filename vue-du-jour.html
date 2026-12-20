@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1b30">
 <title>Cadence — Vue du jour</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1c1b30">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -270,7 +274,7 @@
       <button class="toggle" onclick="toggleDayNight()">🌙 / ☀️</button>
     </div>
 
-    <div class="element-chip"><span class="element-dot"></span> Semaine du Feu</div>
+    <div class="element-chip" id="element-chip" style="visibility:hidden"><span class="element-dot"></span> <span id="element-texte"></span></div>
 
     <div class="section-label">Ton récap du matin</div>
     <div class="card recap-card" id="recap-card">
@@ -419,6 +423,17 @@
     }
   }
 
+  // Élément chinois du moment (calculé côté serveur) : avant, « Semaine du Feu » était écrit en dur.
+  const COULEURS_ELEMENT = { bois:'#4f8a5b', feu:'#c94f3a', terre:'#b5843c', metal:'#8a94a6', eau:'#3a6fb0' };
+  function renderElement(element, label){
+    const chip = document.getElementById('element-chip');
+    if (!element || !label){ chip.style.visibility = 'hidden'; return; }
+    document.getElementById('element-texte').textContent = `Semaine ${element === 'eau' ? "de l'" : 'du '}${label}`;
+    document.documentElement.style.setProperty('--element-accent', COULEURS_ELEMENT[element] || '#c94f3a');
+    document.getElementById('phone')?.style.setProperty('--element-accent', COULEURS_ELEMENT[element] || '#c94f3a');
+    chip.style.visibility = 'visible';
+  }
+
   function renderAgenda(occupes, libres){
     const list = document.getElementById('agenda-list');
     list.innerHTML = '';
@@ -463,6 +478,7 @@
       const data = await res.json();
       if (data.error) throw new Error(data.error);
 
+      renderElement(data.element, data.element_label);
       renderRituel(data.rituel);
       renderAgenda(data.creneaux_occupes || [], data.creneaux_libres || []);
     } catch (err) {
@@ -627,12 +643,6 @@
     });
     document.getElementById('date-title').textContent = texte.charAt(0).toUpperCase() + texte.slice(1);
   }
-  afficherDateDuJour();
-
-  chargerVueDuJour();
-  chargerCorrelation();
-  chargerTaches();
-  demarrerGeolocalisation();
 
   // ---- Météo : géolocalisation navigateur + Edge Function get-meteo ----
   const FN_METEO_URL = `${SUPABASE_URL}/functions/v1/get-meteo`;
@@ -754,6 +764,14 @@
       document.getElementById('recap-texte').textContent = 'Récap indisponible pour le moment.';
     }
   }
+
+  // Démarrage : en fin de script, une fois toutes les constantes déclarées
+  // (avant, sans géolocalisation, le récap plantait car appelé trop tôt).
+  afficherDateDuJour();
+  chargerVueDuJour();
+  chargerCorrelation();
+  chargerTaches();
+  demarrerGeolocalisation();
 </script>
 
 </body>
