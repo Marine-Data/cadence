@@ -183,6 +183,12 @@
   .course-checkbox.achete::after{ content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:#2B2A4A; font-weight:700; }
   .course-label{ font-family:'Nunito Sans'; font-size:12.5px; }
   .course-label.achete{ opacity:.4; text-decoration:line-through; }
+  .course-label{ flex:1; }
+  .course-ajout{ display:flex; gap:8px; align-items:flex-start; margin-bottom:8px; }
+  .course-ajout textarea{ flex:1; resize:none; min-height:36px; max-height:160px; padding:9px 12px; border-radius:12px; border:1px solid rgba(128,128,128,.3); background:rgba(255,255,255,.06); color:inherit; font-family:'Nunito Sans'; font-size:13px; }
+  .course-ajout-btn{ width:38px; height:38px; flex-shrink:0; border:none; border-radius:12px; font-size:20px; font-weight:700; cursor:pointer; color:#2B2A4A; background: radial-gradient(circle at 30% 20%, #fff, var(--gold-bright) 55%, var(--gold) 100%); }
+  .course-suppr{ opacity:.45; cursor:pointer; padding:2px 6px; font-size:12px; }
+  .course-tag{ font-size:10px; opacity:.5; font-family:'Nunito Sans'; }
 </style>
 </head>
 <body>
@@ -210,8 +216,13 @@
       <div class="status-msg">Chargement du menu…</div>
     </div>
 
-    <div class="section-label">Liste de courses <span class="section-hint">(mise à jour automatique)</span></div>
+    <div class="section-label">Liste de courses <span class="section-hint">(recettes + tes ajouts)</span></div>
     <div class="card" id="courses-card">
+      <div class="course-ajout">
+        <textarea id="course-nouvelle" rows="1" placeholder="Ajouter un article… (ou colle une liste, un par ligne)"></textarea>
+        <button class="course-ajout-btn" onclick="ajouterCourses()" aria-label="Ajouter">+</button>
+      </div>
+      <div class="status-msg" id="course-statut" style="display:none;padding:2px 0 6px;"></div>
       <div id="courses-container">
         <div class="status-msg">Chargement…</div>
       </div>
@@ -357,7 +368,7 @@
     container.innerHTML = '';
     const liste = planningData.liste_courses || [];
     if (liste.length === 0){
-      container.innerHTML = '<div class="status-msg" style="padding:4px 0;">Ta liste de courses se remplit dès que tu valides une recette.</div>';
+      container.innerHTML = '<div class="status-msg" style="padding:4px 0;">Ta liste se remplit quand tu valides une recette, ou ajoute tes articles ci-dessus.</div>';
       return;
     }
     liste.forEach(item => {
@@ -365,8 +376,12 @@
       row.className = 'course-row';
       row.innerHTML = `
         <div class="course-checkbox${item.achete ? ' achete' : ''}" onclick="cocherCourse('${item.ingredient.replace(/'/g, "\\'")}', ${!item.achete})"></div>
-        <span class="course-label${item.achete ? ' achete' : ''}">${item.ingredient}</span>
+        <span class="course-label${item.achete ? ' achete' : ''}"></span>
+        ${item.manuel ? `<span class="course-suppr" title="Retirer">✕</span>` : '<span class="course-tag">recette</span>'}
       `;
+      row.querySelector('.course-label').textContent = item.ingredient;
+      const suppr = row.querySelector('.course-suppr');
+      if (suppr) suppr.onclick = () => supprimerCourse(item.ingredient);
       container.appendChild(row);
     });
   }
@@ -419,6 +434,44 @@
       console.error('Erreur de mise à jour de la liste de courses :', err);
     }
   }
+
+  // Ajout manuel : un article, ou une liste collée (un par ligne, tirets acceptés).
+  async function ajouterCourses(){
+    const champ = document.getElementById('course-nouvelle');
+    const statut = document.getElementById('course-statut');
+    const texte = champ.value.trim();
+    if (!texte) return;
+    statut.style.display = 'block'; statut.textContent = 'Ajout…';
+    try {
+      const res = await fetch(FN_PLANNING_URL, { method: 'POST', headers: AUTH_HEADERS_JSON, body: JSON.stringify({ type: 'ajouter_courses', ingredients: texte }) });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      planningData = data;
+      champ.value = ''; champ.rows = 1;
+      statut.style.display = 'none';
+      renderListeCourses();
+    } catch (err){
+      statut.textContent = "Échec de l'ajout, réessaie.";
+      console.error(err);
+    }
+  }
+
+  async function supprimerCourse(ingredient){
+    try {
+      const res = await fetch(FN_PLANNING_URL, { method: 'POST', headers: AUTH_HEADERS_JSON, body: JSON.stringify({ type: 'supprimer_course', ingredient }) });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      planningData = data;
+      renderListeCourses();
+    } catch (err){ console.error(err); }
+  }
+
+  document.getElementById('course-nouvelle').addEventListener('input', (e) => {
+    const t = e.target; t.rows = Math.min(8, Math.max(1, t.value.split('\n').length));
+  });
+  document.getElementById('course-nouvelle').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.target.value.includes('\n')) { e.preventDefault(); ajouterCourses(); }
+  });
 
   async function chargerTout(){
     try {
