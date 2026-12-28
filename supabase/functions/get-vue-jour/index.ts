@@ -1,3 +1,4 @@
+import { servir } from "./garde.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import solarlunarPkg from "npm:solarlunar@1";
@@ -56,7 +57,7 @@ function offsetParis(dateISO: string): string {
   return `${sign}${String(Math.abs(hours)).padStart(2, "0")}:00`;
 }
 
-Deno.serve(async (req: Request) => {
+servir(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
   }

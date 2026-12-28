@@ -1,3 +1,4 @@
+import { servir } from "./garde.ts";
 // Edge Function: sync-agenda
 // Importe les agendas Outlook et Gmail (ICS) dans orga_creneaux_agenda, de minuit (heure de Paris)
 // jusqu'à +30 jours.
@@ -167,7 +168,7 @@ async function fetchIcs(url: string): Promise<string> {
   return await res.text();
 }
 
-Deno.serve(async (req: Request) => {
+servir(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
 
   const debutRequete = Date.now();

@@ -1,3 +1,4 @@
+import { servir } from "./garde.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -96,7 +97,7 @@ async function etatComplet(supabase: any, semaine: string) {
   };
 }
 
-Deno.serve(async (req: Request) => {
+servir(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
   }
