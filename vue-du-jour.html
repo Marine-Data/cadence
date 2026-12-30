@@ -260,6 +260,34 @@
   .nav-item.active{ opacity:1; color:var(--gold-bright); }
   .nav-icon{ font-size:18px; }
   .nav-icon svg{ width:19px; height:19px; display:block; fill:currentColor; }
+  /* ---- Accueil : on voit d'abord, on complète seulement si on veut ---- */
+  .vue-card{ padding:4px 17px; }
+  .vue-ligne{ display:flex; align-items:center; gap:14px; width:100%; min-height:62px; padding:12px 0; background:none; border:0; border-top:1px solid rgba(128,128,128,.22); color:inherit; text-align:left; text-decoration:none; font-family:'Nunito Sans',sans-serif; }
+  .vue-ligne:first-child{ border-top:0; }
+  button.vue-ligne{ cursor:pointer; }
+  .vue-ico{ font-size:22px; width:28px; text-align:center; flex-shrink:0; }
+  .vue-corps{ flex:1; min-width:0; }
+  .vue-nom{ display:block; font-size:13px; opacity:.75; }
+  .vue-val{ display:block; font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+  .vue-val.vide{ font-weight:400; opacity:.8; }
+  .vue-act{ font-size:13px; font-weight:700; color:var(--gold-bright); flex-shrink:0; }
+  .phone.day .vue-act{ color:#7a5510; }
+  .vue-choix{ display:none; gap:8px; padding:0 0 14px; }
+  .vue-choix.ouvert{ display:flex; }
+  .vue-choix button{ flex:1; min-height:48px; border-radius:13px; border:1px solid rgba(128,128,128,.45); background:rgba(128,128,128,.12); color:inherit; font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; }
+  .geste-card{ position:relative; overflow:hidden; margin-bottom:14px; padding:20px; }
+  .geste-card::before{ content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--gold-bright); }
+  .geste-nom{ font-size:13px; opacity:.75; font-family:'Nunito Sans',sans-serif; }
+  .geste-titre{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:22px; line-height:1.3; margin:4px 0 6px; }
+  .geste-quand{ font-size:14px; opacity:.8; font-family:'Nunito Sans',sans-serif; }
+  .geste-fait{ margin-top:14px; width:100%; min-height:48px; border:0; border-radius:14px; background:var(--gold-bright); color:#1c1b30; font:700 16px 'Nunito Sans',sans-serif; cursor:pointer; }
+  .geste-card.fait .geste-fait{ background:rgba(128,128,128,.2); color:inherit; }
+  .vue-statut{ font-size:14px; padding:0 0 12px; font-family:'Nunito Sans',sans-serif; }
+  .vue-statut:empty{ display:none; }
+  .tout-voir{ margin-top:16px; }
+  .tout-voir > summary{ cursor:pointer; list-style:none; text-align:center; min-height:48px; padding:14px; font:700 14px 'Nunito Sans',sans-serif; opacity:.85; }
+  .tout-voir > summary::-webkit-details-marker{ display:none; }
+  .phone :focus-visible{ outline:3px solid var(--gold-bright); outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -274,6 +302,31 @@
       <button class="toggle" onclick="toggleDayNight()">🌙 / ☀️</button>
     </div>
 
+    <!-- Accueil : des informations, aucune question. Tout ce qui se complète est facultatif. -->
+    <div class="card geste-card" id="geste-card" aria-live="polite">
+      <div class="geste-nom" id="geste-nom">Ton petit geste du jour</div>
+      <div class="geste-titre" id="geste-titre">…</div>
+      <div class="geste-quand" id="geste-quand"></div>
+      <button class="geste-fait" id="geste-fait" onclick="basculerGeste()" hidden>C'est fait</button>
+    </div>
+
+    <div class="card vue-card">
+      <div class="vue-ligne"><span class="vue-ico" aria-hidden="true">📅</span><span class="vue-corps"><span class="vue-nom">Prochain rendez-vous</span><span class="vue-val" id="vue-rdv">…</span></span></div>
+      <a class="vue-ligne" href="repas.html"><span class="vue-ico" aria-hidden="true">🥣</span><span class="vue-corps"><span class="vue-nom">Idée repas</span><span class="vue-val" id="vue-repas">…</span></span><span class="vue-act">voir</span></a>
+      <a class="vue-ligne" href="repas.html#courses-card"><span class="vue-ico" aria-hidden="true">🛒</span><span class="vue-corps"><span class="vue-nom">Courses</span><span class="vue-val" id="vue-courses">…</span></span><span class="vue-act">voir</span></a>
+      <button class="vue-ligne" onclick="ouvrirChoix('energie')" aria-expanded="false" id="ligne-energie"><span class="vue-ico" aria-hidden="true">🔋</span><span class="vue-corps"><span class="vue-nom">Énergie</span><span class="vue-val" id="vue-energie">…</span></span><span class="vue-act" id="act-energie"></span></button>
+      <div class="vue-choix" id="choix-energie">
+        <button onclick="noter('energie',25)">À plat</button><button onclick="noter('energie',55)">Ça va</button><button onclick="noter('energie',85)">En forme</button>
+      </div>
+      <button class="vue-ligne" onclick="ouvrirChoix('sommeil')" aria-expanded="false" id="ligne-sommeil"><span class="vue-ico" aria-hidden="true">🌙</span><span class="vue-corps"><span class="vue-nom">Sommeil</span><span class="vue-val" id="vue-sommeil">…</span></span><span class="vue-act" id="act-sommeil"></span></button>
+      <div class="vue-choix" id="choix-sommeil">
+        <button onclick="noter('sommeil','complet')">Complète</button><button onclick="noter('sommeil','court')">Courte</button><button onclick="noter('sommeil','perturbe')">Perturbée</button>
+      </div>
+      <div class="vue-statut" id="vue-statut" role="status"></div>
+    </div>
+
+    <details class="tout-voir" id="tout-voir">
+    <summary>Voir le reste de ma journée</summary>
     <div class="element-chip" id="element-chip" style="visibility:hidden"><span class="element-dot"></span> <span id="element-texte"></span></div>
 
     <div class="section-label">Ton récap du matin</div>
@@ -359,6 +412,7 @@
       <div class="correlation-texte" id="correlation-texte">Chargement…</div>
       <div class="correlation-progress" id="correlation-progress" style="display:none;"></div>
     </div>
+    </details>
   </div>
 
   <div class="bottom-nav">
@@ -418,7 +472,9 @@
 
     // petite note discrète sur la raison du palier, sous le titre
     if (rituel.raison_palier){
+      document.getElementById('note-palier')?.remove();
       const note = document.createElement('div');
+      note.id = 'note-palier';
       note.style.cssText = 'font-size:11px; opacity:.55; margin:-6px 0 10px 6px; font-family:"Nunito Sans";';
       note.textContent = rituel.raison_palier;
       titleEl.insertAdjacentElement('afterend', note);
@@ -480,11 +536,15 @@
       const data = await res.json();
       if (data.error) throw new Error(data.error);
 
+      renderGeste(data.rituel);
+      renderProchainRdv(data.creneaux_occupes || []);
       renderElement(data.element, data.element_label);
       renderRituel(data.rituel);
       renderAgenda(data.creneaux_occupes || [], data.creneaux_libres || []);
     } catch (err) {
       console.error('Erreur de chargement Cadence :', err);
+      document.getElementById('geste-titre').textContent = 'Indisponible pour le moment';
+      document.getElementById('vue-rdv').textContent = 'Agenda indisponible';
       document.getElementById('ritual-title').textContent = 'Impossible de charger le rituel — réessaie plus tard';
       document.getElementById('agenda-list').innerHTML = '<div class="agenda-row libre"><span class="agenda-label libre-label">Agenda indisponible</span></div>';
     }
@@ -767,13 +827,120 @@
     }
   }
 
+  // ---- Accueil ----
+  // Un geste concret, choisi d'office : rien à décider. [palier 1, palier 2, palier 3]
+  const GESTES = {
+    'Énergie': ['Ouvre la fenêtre et étire-toi', 'Sors marcher', 'Mets ta musique et bouge'],
+    'Récupération': ['Allonge-toi, sans téléphone', 'Étire-toi au sol', 'Fais une balade tranquille'],
+    'Focus': ['Range ton bureau', 'Range ton bureau, en musique', 'Lis, téléphone dans une autre pièce'],
+  };
+  const CLE_GESTE = 'cadence-geste-fait';
+  const el = (id) => document.getElementById(id);
+
+  function gesteFait(){ try { return localStorage.getItem(CLE_GESTE) === todayISO; } catch (e){ return false; } }
+
+  function renderGeste(rituel){
+    const gestes = rituel && GESTES[rituel.theme];
+    el('geste-fait').hidden = !gestes;
+    if (!gestes){ el('geste-titre').textContent = 'Rien de prévu, profite'; el('geste-quand').textContent = ''; return; }
+    el('geste-titre').textContent = gestes[Math.min(Math.max(rituel.palier, 1), 3) - 1];
+    const maintenant = new Date();
+    let quand = `${rituel.duree_minutes_requise} min`;
+    if (rituel.creneau_debut && new Date(rituel.creneau_debut) > maintenant) quand += `, tu es libre à ${formatHeure(rituel.creneau_debut)}`;
+    else if (rituel.creneau_fin && new Date(rituel.creneau_fin) - maintenant >= rituel.duree_minutes_requise * 60000) quand += ', tu es libre maintenant';
+    el('geste-quand').textContent = quand;
+    afficherGesteFait();
+  }
+
+  function afficherGesteFait(){
+    const fait = gesteFait();
+    el('geste-card').classList.toggle('fait', fait);
+    el('geste-nom').textContent = fait ? 'Bravo, c\'est fait ✨' : 'Ton petit geste du jour';
+    el('geste-fait').textContent = fait ? 'Annuler' : 'C\'est fait';
+  }
+
+  function basculerGeste(){
+    try { gesteFait() ? localStorage.removeItem(CLE_GESTE) : localStorage.setItem(CLE_GESTE, todayISO); } catch (e){}
+    afficherGesteFait();
+  }
+
+  let rdvDuJour = [];
+  function renderProchainRdv(occupes){
+    if (occupes) rdvDuJour = occupes;
+    const maintenant = new Date();
+    const r = rdvDuJour.filter(c => !c.toute_la_journee && new Date(c.date_debut) > maintenant)
+      .sort((a, b) => new Date(a.date_debut) - new Date(b.date_debut))[0];
+    if (!r){ el('vue-rdv').textContent = 'Plus rien aujourd\'hui'; return; }
+    const min = Math.ceil((new Date(r.date_debut) - maintenant) / 60000);
+    const dans = min < 60 ? `dans ${min} min` : `dans ${Math.floor(min / 60)} h${min % 60 ? ' ' + String(min % 60).padStart(2, '0') : ''}`;
+    el('vue-rdv').textContent = `${r.titre || 'Occupé'}, ${formatHeure(r.date_debut)} (${dans})`;
+  }
+  setInterval(() => renderProchainRdv(), 60000);
+
+  async function lire(fonction, options){
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/${fonction}`, options);
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error || res.status);
+    return data;
+  }
+
+  async function chargerRepasEtCourses(){
+    lire('get-recettes').then(d => { el('vue-repas').textContent = d.suggestion_du_jour ? d.suggestion_du_jour.recette.nom : 'Pas d\'idée aujourd\'hui'; })
+      .catch(() => { el('vue-repas').textContent = 'Indisponible'; });
+    lire('planning-repas').then(d => {
+      const n = (d.liste_courses || []).filter(c => !c.achete).length;
+      el('vue-courses').textContent = n ? `${n} article${n > 1 ? 's' : ''} à acheter` : 'Liste vide cette semaine';
+    }).catch(() => { el('vue-courses').textContent = 'Indisponible'; });
+  }
+
+  const SOMMEIL = { complet: 'Nuit complète', court: 'Nuit courte', perturbe: 'Nuit perturbée' };
+  function renderEtat(etat){
+    const e = etat.energie_aujourdhui, s = etat.sommeil_aujourdhui;
+    const poser = (nom, texte) => {
+      el('vue-' + nom).textContent = texte || 'Pas noté';
+      el('vue-' + nom).classList.toggle('vide', !texte);
+      el('act-' + nom).textContent = texte ? 'modifier' : 'compléter';
+    };
+    poser('energie', e && (e.valeur_energie < 40 ? 'À plat' : e.valeur_energie < 70 ? 'Ça va' : 'En forme'));
+    poser('sommeil', s && SOMMEIL[s.jugement]);
+  }
+
+  async function chargerEtat(){
+    try { renderEtat(await lire('checkin')); }
+    catch (err){ console.error(err); el('vue-energie').textContent = el('vue-sommeil').textContent = 'Indisponible'; }
+  }
+
+  function ouvrirChoix(nom, force){
+    const ouvert = el('choix-' + nom).classList.toggle('ouvert', force);
+    el('ligne-' + nom).setAttribute('aria-expanded', ouvert);
+  }
+
+  async function noter(type, valeur){
+    el('vue-statut').textContent = '';
+    const corps = type === 'energie' ? { type, valeur_energie: valeur, moment: 'ponctuel' } : { type, jugement: valeur };
+    try {
+      renderEtat(await lire('checkin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }));
+      ouvrirChoix(type, false);
+      chargerVueDuJour(); // le geste s'adapte à ce qui vient d'être noté
+    } catch (err){
+      console.error(err);
+      el('vue-statut').textContent = 'Pas enregistré. Réessaie dans un instant.';
+    }
+  }
+
+  // Le reste ne se charge qu'à l'ouverture : pas de demande de localisation au démarrage.
+  el('tout-voir').addEventListener('toggle', () => {
+    chargerCorrelation();
+    chargerTaches();
+    demarrerGeolocalisation();
+  }, { once: true });
+
   // Démarrage : en fin de script, une fois toutes les constantes déclarées
   // (avant, sans géolocalisation, le récap plantait car appelé trop tôt).
   afficherDateDuJour();
   chargerVueDuJour();
-  chargerCorrelation();
-  chargerTaches();
-  demarrerGeolocalisation();
+  chargerRepasEtCourses();
+  chargerEtat();
 </script>
 
 </body>
