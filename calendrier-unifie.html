@@ -144,7 +144,8 @@
     font-family:'Nunito Sans';
     box-shadow: inset 0 -2px 3px rgba(0,0,0,.3), inset 0 1px 1px rgba(255,255,255,.5), 0 1px 3px rgba(0,0,0,.35);
   }
-  .day-bottom{ display:flex; justify-content:space-between; align-items:flex-end; }
+  .day-cell.choisi{ outline:2px solid currentColor; outline-offset:1px; }
+  .day-bottom{ display:flex; justify-content:flex-end; align-items:flex-end; }
   .moon-icon{ font-size:9px; opacity:.85; }
   .agenda-dots{ display:flex; gap:1.5px; }
   .agenda-dot{ width:3px; height:3px; border-radius:50%; background:currentColor; opacity:.6; }
@@ -221,14 +222,14 @@
   /* ---- Icônes info secondaires (cliquables) ---- */
   .info-icons-row{ display:flex; gap:10px; margin-bottom:4px; }
   .info-icon-btn{
-    width:42px; height:42px; border-radius:50%; border:none; cursor:pointer;
+    flex:1; min-height:44px; border-radius:14px; border:none; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
-    font-size:17px; font-weight:700; color:#fff;
-    background: var(--icon-color, #888);
+    font:700 14px 'Nunito Sans',sans-serif; color:inherit;
+    background: rgba(128,128,128,.14); border-bottom:3px solid var(--icon-color, #888);
     box-shadow: 0 3px 8px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3);
     transition: transform .15s ease;
   }
-  .info-icon-btn.open{ transform: scale(1.1); box-shadow: 0 0 0 3px rgba(244,201,105,.5), 0 3px 8px rgba(0,0,0,.3); }
+  .info-icon-btn.open{ box-shadow: 0 0 0 3px rgba(244,201,105,.5), 0 3px 8px rgba(0,0,0,.3); }
   .info-panel{
     margin-top:10px; padding:12px 13px; border-radius:12px;
     background: rgba(128,128,128,.12); font-size:12px; line-height:1.55;
@@ -270,6 +271,7 @@
       <button class="toggle" onclick="toggleDayNight()">🌙 / ☀️</button>
     </div>
 
+    <div class="fond-ciel"><p class="fond-legende" id="fond-legende"></p></div>
     <div class="month-nav">
       <button class="nav-btn" onclick="changerMois(-1)">‹</button>
       <div class="month-title" id="month-title">—</div>
@@ -287,8 +289,9 @@
 
     <div class="day-detail" id="day-detail" style="display:none;"></div>
 
-    <div class="legend">
-      <div class="legend-title">Légende <span style="opacity:.5; font-weight:400;">(tape une catégorie)</span></div>
+    <details class="legend">
+      <summary class="legend-title" style="cursor:pointer; margin:0; padding:8px 0;">Comprendre les couleurs, la lune et les éléments</summary>
+      
 
       <div class="legend-category" id="cat-cycle">
         <button class="legend-cat-header" onclick="toggleLegendCat('cat-cycle')">
@@ -381,20 +384,20 @@
           <div class="legend-note">Effets réels et mesurés sur l'eau (océans, ~30 cm sur la croûte terrestre). Sur un corps humain, la force est des ordres de grandeur plus faible (dépend de la taille du corps, pas de sa teneur en eau) — aucun lien démontré avec l'énergie ou l'humeur.</div>
         </div>
       </div>
-    </div>
+    </details>
   </div>
 
   <div class="bottom-nav">
     <a href="vue-du-jour.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3.2 3 11h2v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9h2L12 3.2Z"/></svg></span>Jour</a>
     <a href="calendrier-unifie.html" class="nav-item active"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v2h18V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-4 8v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10H3Zm4 3h3v3H7v-3Z"/></svg></span>Calendrier</a>
     <a href="repas.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 18 0v1H3v-1Zm-1 3h20l-1.4 5.6A2 2 0 0 1 18.66 21H5.34a2 2 0 0 1-1.94-1.4L2 14Z"/></svg></span>Repas</a>
-    <a href="budget.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3ZM5 9.2l6 3.3v7L5 16.2V9.2Zm8 10.3v-7l6-3.3v7l-6 3.3Z"/></svg></span>Budget</a>
     <a href="reglages.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><g><rect x="10.7" y="0" width="2.6" height="4.2" rx="1"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(45 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(90 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(135 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(180 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(225 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(270 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(315 12 12)"/></g></svg></span>Réglages</a>
   </div>
 </div>
 
 <script src="supabase-js.js"></script>
 <script src="connexion.js"></script>
+<script src="fond.js"></script>
 <script>
   let isDay = false;
   function toggleDayNight(){
@@ -409,9 +412,6 @@
   const SUPABASE_URL = "https://osqyczwawbbwjwaubtvc.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9zcXljendhd2Jid2p3YXVidHZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5Nzk1MjUsImV4cCI6MjA5NzU1NTUyNX0.Lk2iuL3v_AGuXbyG5yU_-cfvnOtmYoWxiYdyCVKxXzg";
 
-  const MOON_EMOJI = { nouvelle:'🌑', croissante:'🌒', pleine:'🌕', decroissante:'🌘' };
-  const ELEMENT_LETTER = { bois:'B', feu:'F', terre:'T', metal:'M', eau:'E' };
-  const ELEMENT_VAR = { bois:'--el-bois', feu:'--el-feu', terre:'--el-terre', metal:'--el-metal', eau:'--el-eau' };
 
   let moisAffiche = new Date(); // premier du mois affiché
   moisAffiche.setDate(1);
@@ -453,6 +453,8 @@
       for (const j of data.jours) joursData[j.date] = j;
 
       dessinerGrille(premierJour, dernierJour);
+      const auj = isoLocal(new Date());
+      if (joursData[auj]) afficherDetailJour(auj, joursData[auj]);
     } catch (err) {
       console.error('Erreur calendrier Cadence :', err);
       grid.innerHTML = '<div class="status-msg" style="grid-column:1/-1;">Calendrier indisponible pour l\'instant</div>';
@@ -497,22 +499,10 @@
       num.textContent = jour;
       top.appendChild(num);
 
-      if (info?.chinois?.element){
-        const badge = document.createElement('span');
-        badge.className = 'element-badge';
-        badge.style.background = `radial-gradient(circle at 32% 26%, rgba(255,255,255,.9), var(${ELEMENT_VAR[info.chinois.element]}) 60%)`;
-        badge.textContent = ELEMENT_LETTER[info.chinois.element];
-        top.appendChild(badge);
-      }
       cell.appendChild(top);
 
       const bottom = document.createElement('div');
       bottom.className = 'day-bottom';
-      const moon = document.createElement('span');
-      moon.className = 'moon-icon';
-      moon.textContent = info?.lune ? (MOON_EMOJI[info.lune.phase] || '') : '';
-      bottom.appendChild(moon);
-
       const dots = document.createElement('span');
       dots.className = 'agenda-dots';
       const n = Math.min(info?.agenda_occupe || 0, 4);
@@ -524,16 +514,14 @@
       bottom.appendChild(dots);
       cell.appendChild(bottom);
 
+      cell.dataset.date = iso;
       cell.addEventListener('click', () => afficherDetailJour(iso, info));
       grid.appendChild(cell);
     }
   }
 
   const PHASE_COLOR = { regles:'var(--coral)', folliculaire:'var(--ph-folliculaire)', ovulation:'var(--ph-ovulation)', luteale:'var(--ph-luteale)' };
-  const PHASE_SYMBOLE = { regles:'🩸', folliculaire:'F', ovulation:'O', luteale:'L' };
   const ELEMENT_COLOR_MAP = { bois:'var(--el-bois)', feu:'var(--el-feu)', terre:'var(--el-terre)', metal:'var(--el-metal)', eau:'var(--el-eau)' };
-  const ELEMENT_LETTRE = { bois:'B', feu:'F', terre:'T', metal:'M', eau:'E' };
-  const LUNE_EMOJI = { nouvelle:'🌑', croissante:'🌒', pleine:'🌕', decroissante:'🌘' };
 
   let infoActuelle = null; // conserve les données du jour affiché pour les panneaux à la demande
 
@@ -541,11 +529,15 @@
     const box = document.getElementById('day-detail');
     if (!info){ box.style.display = 'none'; return; }
     infoActuelle = info;
+    // Le fond d'écran suit le jour choisi.
+    majFond(iso, info.chinois?.element, info.lune?.phase);
+    document.querySelectorAll('.day-cell.choisi').forEach(c => c.classList.remove('choisi'));
+    document.querySelector(`.day-cell[data-date="${iso}"]`)?.classList.add('choisi');
 
     const dateLisible = new Date(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
 
     // ---- Agenda : l'info principale, toujours visible en premier ----
-    let agendaHTML = `<div class="agenda-principal"><div class="agenda-principal-label">Aujourd'hui</div>`;
+    let agendaHTML = `<div class="agenda-principal"><div class="agenda-principal-label">Rendez-vous</div>`;
     if (info.agenda_creneaux && info.agenda_creneaux.length > 0){
       // événements "toute la journée" épinglés en premier, comme dans Gmail/Outlook
       const tries = [...info.agenda_creneaux].sort((a,b) => {
@@ -569,13 +561,13 @@
     // ---- Icônes secondaires cliquables (cycle / élément / lune) ----
     let iconsHTML = `<div class="info-icons-row">`;
     if (info.cycle && info.cycle.phase){
-      iconsHTML += `<button class="info-icon-btn" id="icon-cycle" style="--icon-color:${PHASE_COLOR[info.cycle.phase] || '#888'};" onclick="toggleInfoPanel('cycle')">${PHASE_SYMBOLE[info.cycle.phase] || '?'}</button>`;
+      iconsHTML += `<button class="info-icon-btn" id="icon-cycle" style="--icon-color:${PHASE_COLOR[info.cycle.phase] || '#888'};" onclick="toggleInfoPanel('cycle')">Cycle</button>`;
     }
     if (info.chinois && info.chinois.element){
-      iconsHTML += `<button class="info-icon-btn" id="icon-element" style="--icon-color:${ELEMENT_COLOR_MAP[info.chinois.element] || '#888'};" onclick="toggleInfoPanel('element')">${ELEMENT_LETTRE[info.chinois.element] || '?'}</button>`;
+      iconsHTML += `<button class="info-icon-btn" id="icon-element" style="--icon-color:${ELEMENT_COLOR_MAP[info.chinois.element] || '#888'};" onclick="toggleInfoPanel('element')">${info.chinois.element_label || 'Élément'}</button>`;
     }
     if (info.lune){
-      iconsHTML += `<button class="info-icon-btn" id="icon-lune" style="--icon-color:#3a3560;" onclick="toggleInfoPanel('lune')">${LUNE_EMOJI[info.lune.phase] || '🌙'}</button>`;
+      iconsHTML += `<button class="info-icon-btn" id="icon-lune" style="--icon-color:#3a3560;" onclick="toggleInfoPanel('lune')">Lune</button>`;
     }
     iconsHTML += `</div><div id="info-panel-zone"></div>`;
 
@@ -652,6 +644,7 @@
     chargerMois();
   }
 
+  majFond(isoLocal(new Date()));
   chargerMois();
 </script>
 

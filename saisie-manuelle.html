@@ -271,6 +271,11 @@
   .nav-item.active{ opacity:1; color:var(--gold-bright); }
   .nav-icon{ font-size:18px; }
   .nav-icon svg{ width:19px; height:19px; display:block; fill:currentColor; }
+  .bloc{ margin-top:12px; }
+  .bloc > summary{ cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; min-height:52px; padding:0 6px; border-top:1px solid rgba(128,128,128,.25); font:700 16px 'Nunito Sans',sans-serif; }
+  .bloc > summary::-webkit-details-marker{ display:none; }
+  .bloc > summary::after{ content:'+'; font-size:20px; opacity:.7; }
+  .bloc[open] > summary::after{ content:'−'; }
 </style>
 </head>
 <body>
@@ -283,66 +288,6 @@
         <div class="date-title">Saisie du jour</div>
       </div>
       <button class="toggle" onclick="toggleDayNight()">🌙 / ☀️</button>
-    </div>
-
-    <!-- Synthesized feedback: updates after every save, never shows raw signals alone -->
-    <div class="card synth-card" id="synth-card">
-      <span class="synth-label">Palier recalculé</span>
-      <div class="synth-title" id="synth-title">Chargement…</div>
-      <div class="synth-meta">
-        <div class="intensity">
-          <span class="intensity-label">Palier</span>
-          <span class="intensity-dot" id="dot-1"></span>
-          <span class="intensity-dot" id="dot-2"></span>
-          <span class="intensity-dot" id="dot-3"></span>
-        </div>
-        <div>
-          <span class="synth-phase" id="synth-phase">—</span>
-          <span class="synth-phase-label" id="synth-phase-label"></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-label">Énergie ressentie</div>
-    <div class="card">
-      <div class="energy-value-row">
-        <span class="energy-value" id="energy-value">50%</span>
-        <span class="energy-value-label">curseur — pas de chiffre à retenir, juste un ressenti</span>
-      </div>
-      <input type="range" min="0" max="100" value="50" class="slider" id="energy-slider" oninput="onEnergyInput()">
-      <div class="pill-row">
-        <div class="pill" data-moment="matin" onclick="selectMoment('matin')">Matin</div>
-        <div class="pill" data-moment="soir" onclick="selectMoment('soir')">Soir</div>
-        <div class="pill selected" data-moment="ponctuel" onclick="selectMoment('ponctuel')">Maintenant</div>
-      </div>
-      <div class="fatigue-toggle-row" id="fatigue-toggle" onclick="toggleFatigueAdditionnelle()">
-        <span class="fatigue-checkbox" id="fatigue-checkbox"></span>
-        <span class="fatigue-toggle-label">Fatigue en plus aujourd'hui <span class="section-hint">(au-delà de ta fatigue habituelle)</span></span>
-      </div>
-      <button class="btn-primary" id="btn-energie" onclick="saveEnergie()">Enregistrer mon énergie</button>
-      <div class="status-line" id="status-energie"></div>
-    </div>
-
-    <div class="section-label">Sommeil cette nuit <span class="section-hint">(un tap suffit)</span></div>
-    <div class="card">
-      <div class="sleep-row sleep-row-3">
-        <div class="sleep-chip" id="chip-complet" onclick="saveSommeil('complet')">
-          <span class="emoji">😴</span>
-          <span class="label">Nuit complète</span>
-          <span class="sleep-hint">7h à 9h</span>
-        </div>
-        <div class="sleep-chip" id="chip-court" onclick="saveSommeil('court')">
-          <span class="emoji">😐</span>
-          <span class="label">Nuit courte</span>
-          <span class="sleep-hint">5h à 7h</span>
-        </div>
-        <div class="sleep-chip" id="chip-perturbe" onclick="saveSommeil('perturbe')">
-          <span class="emoji">😵‍💫</span>
-          <span class="label">Perturbée</span>
-          <span class="sleep-hint">réveils, insomnie</span>
-        </div>
-      </div>
-      <div class="status-line" id="status-sommeil"></div>
     </div>
 
     <div class="section-label">Cycle <span class="section-hint">(une seule saisie par cycle)</span></div>
@@ -366,7 +311,54 @@
       <div class="status-line" id="status-cycle"></div>
     </div>
 
-    <div class="section-label">Activité sportive <span class="section-hint">(optionnel)</span></div>
+    <details class="bloc">
+    <summary>Énergie</summary>
+    <div class="card">
+      <div class="energy-value-row">
+        <span class="energy-value" id="energy-value">50%</span>
+        <span class="energy-value-label">curseur — pas de chiffre à retenir, juste un ressenti</span>
+      </div>
+      <input type="range" min="0" max="100" value="50" class="slider" id="energy-slider" oninput="onEnergyInput()">
+      <div class="pill-row">
+        <div class="pill" data-moment="matin" onclick="selectMoment('matin')">Matin</div>
+        <div class="pill" data-moment="soir" onclick="selectMoment('soir')">Soir</div>
+        <div class="pill selected" data-moment="ponctuel" onclick="selectMoment('ponctuel')">Maintenant</div>
+      </div>
+      <div class="fatigue-toggle-row" id="fatigue-toggle" onclick="toggleFatigueAdditionnelle()">
+        <span class="fatigue-checkbox" id="fatigue-checkbox"></span>
+        <span class="fatigue-toggle-label">Fatigue en plus aujourd'hui <span class="section-hint">(au-delà de ta fatigue habituelle)</span></span>
+      </div>
+      <button class="btn-primary" id="btn-energie" onclick="saveEnergie()">Enregistrer mon énergie</button>
+      <div class="status-line" id="status-energie"></div>
+    </div>
+    </details>
+
+    <details class="bloc">
+    <summary>Sommeil</summary>
+    <div class="card">
+      <div class="sleep-row sleep-row-3">
+        <div class="sleep-chip" id="chip-complet" onclick="saveSommeil('complet')">
+          <span class="emoji">😴</span>
+          <span class="label">Nuit complète</span>
+          <span class="sleep-hint">7h à 9h</span>
+        </div>
+        <div class="sleep-chip" id="chip-court" onclick="saveSommeil('court')">
+          <span class="emoji">😐</span>
+          <span class="label">Nuit courte</span>
+          <span class="sleep-hint">5h à 7h</span>
+        </div>
+        <div class="sleep-chip" id="chip-perturbe" onclick="saveSommeil('perturbe')">
+          <span class="emoji">😵‍💫</span>
+          <span class="label">Perturbée</span>
+          <span class="sleep-hint">réveils, insomnie</span>
+        </div>
+      </div>
+      <div class="status-line" id="status-sommeil"></div>
+    </div>
+    </details>
+
+    <details class="bloc">
+    <summary>Sport</summary>
     <div class="card">
       <label class="field-label">Importer une capture (Strava, Garmin, Apple Santé…)</label>
       <div class="photo-import-row">
@@ -425,13 +417,35 @@
       <button class="btn-primary" style="margin-top:6px;" onclick="saveSport()">Enregistrer la séance</button>
       <div class="status-line" id="status-sport"></div>
     </div>
+    </details>
+
+    <details class="bloc">
+    <summary>Mon palier du jour</summary>
+    <!-- Synthesized feedback: updates after every save, never shows raw signals alone -->
+    <div class="card synth-card" id="synth-card">
+      <span class="synth-label">Palier recalculé</span>
+      <div class="synth-title" id="synth-title">Chargement…</div>
+      <div class="synth-meta">
+        <div class="intensity">
+          <span class="intensity-label">Palier</span>
+          <span class="intensity-dot" id="dot-1"></span>
+          <span class="intensity-dot" id="dot-2"></span>
+          <span class="intensity-dot" id="dot-3"></span>
+        </div>
+        <div>
+          <span class="synth-phase" id="synth-phase">—</span>
+          <span class="synth-phase-label" id="synth-phase-label"></span>
+        </div>
+      </div>
+    </div>
+    </details>
+
   </div>
 
   <div class="bottom-nav">
     <a href="vue-du-jour.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3.2 3 11h2v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9h2L12 3.2Z"/></svg></span>Jour</a>
     <a href="calendrier-unifie.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v2h18V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-4 8v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10H3Zm4 3h3v3H7v-3Z"/></svg></span>Calendrier</a>
     <a href="repas.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 18 0v1H3v-1Zm-1 3h20l-1.4 5.6A2 2 0 0 1 18.66 21H5.34a2 2 0 0 1-1.94-1.4L2 14Z"/></svg></span>Repas</a>
-    <a href="budget.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3ZM5 9.2l6 3.3v7L5 16.2V9.2Zm8 10.3v-7l6-3.3v7l-6 3.3Z"/></svg></span>Budget</a>
     <a href="reglages.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><g><rect x="10.7" y="0" width="2.6" height="4.2" rx="1"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(45 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(90 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(135 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(180 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(225 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(270 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(315 12 12)"/></g></svg></span>Réglages</a>
   </div>
 </div>

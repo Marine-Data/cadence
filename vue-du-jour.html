@@ -274,6 +274,7 @@
     </div>
 
     <!-- Accueil : des informations, aucune question. Tout ce qui se complète est facultatif. -->
+    <div class="fond-ciel"><p class="fond-legende" id="fond-legende"></p></div>
     <div class="card vue-card">
       <div class="vue-ligne"><span class="vue-ico" aria-hidden="true">📅</span><span class="vue-corps"><span class="vue-nom">Prochain rendez-vous</span><span class="vue-val" id="vue-rdv">…</span></span></div>
       <a class="vue-ligne" href="repas.html"><span class="vue-ico" aria-hidden="true">🥣</span><span class="vue-corps"><span class="vue-nom">Idée repas</span><span class="vue-val" id="vue-repas">…</span></span><span class="vue-act">voir</span></a>
@@ -292,7 +293,6 @@
 
     <details class="tout-voir" id="tout-voir">
     <summary>Voir le reste de ma journée</summary>
-    <div class="element-chip" id="element-chip" style="visibility:hidden"><span class="element-dot"></span> <span id="element-texte"></span></div>
 
     <div class="section-label">Ton récap du matin</div>
     <div class="card recap-card" id="recap-card">
@@ -367,13 +367,13 @@
     <a href="vue-du-jour.html" class="nav-item active"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3.2 3 11h2v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9h2L12 3.2Z"/></svg></span>Jour</a>
     <a href="calendrier-unifie.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v2h18V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-4 8v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10H3Zm4 3h3v3H7v-3Z"/></svg></span>Calendrier</a>
     <a href="repas.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 18 0v1H3v-1Zm-1 3h20l-1.4 5.6A2 2 0 0 1 18.66 21H5.34a2 2 0 0 1-1.94-1.4L2 14Z"/></svg></span>Repas</a>
-    <a href="budget.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3ZM5 9.2l6 3.3v7L5 16.2V9.2Zm8 10.3v-7l6-3.3v7l-6 3.3Z"/></svg></span>Budget</a>
     <a href="reglages.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><g><rect x="10.7" y="0" width="2.6" height="4.2" rx="1"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(45 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(90 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(135 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(180 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(225 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(270 12 12)"/><rect x="10.7" y="0" width="2.6" height="4.2" rx="1" transform="rotate(315 12 12)"/></g></svg></span>Réglages</a>
   </div>
 </div>
 
 <script src="supabase-js.js"></script>
 <script src="connexion.js"></script>
+<script src="fond.js"></script>
 <script>
   let isDay = false;
   function toggleDayNight(){
@@ -391,13 +391,9 @@
 
   // Élément chinois du moment (calculé côté serveur) : avant, « Semaine du Feu » était écrit en dur.
   const COULEURS_ELEMENT = { bois:'#4f8a5b', feu:'#c94f3a', terre:'#b5843c', metal:'#8a94a6', eau:'#3a6fb0' };
-  function renderElement(element, label){
-    const chip = document.getElementById('element-chip');
-    if (!element || !label){ chip.style.visibility = 'hidden'; return; }
-    document.getElementById('element-texte').textContent = `Semaine ${element === 'eau' ? "de l'" : 'du '}${label}`;
-    document.documentElement.style.setProperty('--element-accent', COULEURS_ELEMENT[element] || '#c94f3a');
-    document.getElementById('phone')?.style.setProperty('--element-accent', COULEURS_ELEMENT[element] || '#c94f3a');
-    chip.style.visibility = 'visible';
+  function renderElement(element){
+    if (element) document.getElementById('phone').style.setProperty('--element-accent', COULEURS_ELEMENT[element] || '#c94f3a');
+    majFond(todayISO, element);
   }
 
   function renderAgenda(occupes, libres){
@@ -445,7 +441,7 @@
       if (data.error) throw new Error(data.error);
 
       renderProchainRdv(data.creneaux_occupes || []);
-      renderElement(data.element, data.element_label);
+      renderElement(data.element);
       renderAgenda(data.creneaux_occupes || [], data.creneaux_libres || []);
     } catch (err) {
       console.error('Erreur de chargement Cadence :', err);
@@ -821,6 +817,7 @@
   // Démarrage : en fin de script, une fois toutes les constantes déclarées
   // (avant, sans géolocalisation, le récap plantait car appelé trop tôt).
   afficherDateDuJour();
+  majFond(todayISO); // la lune tout de suite, le paysage dès que l'élément est connu
   chargerVueDuJour();
   chargerRepasEtCourses();
   chargerEtat();

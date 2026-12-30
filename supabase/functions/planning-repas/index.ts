@@ -8,6 +8,8 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // validées), en conservant l'état "acheté" des ingrédients déjà cochés.
 // Depuis le 21/12/2026 : on peut aussi ajouter des articles à la main (colonne `manuel`) ;
 // ils ne sont jamais effacés par le recalcul, seulement par « supprimer_course ».
+// Depuis le 30/12/2026 : les articles non cochés des semaines passées restent dans la liste
+// (sans limite pour ceux ajoutés à la main, 4 semaines pour ceux qui viennent d'une recette).
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -66,6 +68,24 @@ async function regenererListeCourses(supabase: any, semaine: string) {
   }
 }
 
+// Articles des semaines passées encore à acheter, du plus récent au plus ancien.
+async function coursesEnAttente(supabase: any, semaine: string) {
+  const limite = new Date(`${semaine}T00:00:00Z`);
+  limite.setUTCDate(limite.getUTCDate() - 28);
+  const { data, error } = await supabase
+    .from("orga_liste_courses")
+    .select("id, ingredient, achete, manuel, created_at, semaine_debut")
+    .lt("semaine_debut", semaine)
+    .eq("achete", false)
+    .order("semaine_debut", { ascending: false })
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  const depuis = limite.toISOString().slice(0, 10);
+  return (data ?? []).filter((c: any) => c.manuel || c.semaine_debut >= depuis);
+}
+
+const memeArticle = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
 async function etatComplet(supabase: any, semaine: string) {
   const { data: planningRows } = await supabase
     .from("orga_planning_repas")
@@ -89,11 +109,23 @@ async function etatComplet(supabase: any, semaine: string) {
     .order("manuel", { ascending: false })
     .order("created_at", { ascending: true });
 
+  // On complète avec ce qui restait à acheter, sans doublon, avant les articles déjà cochés.
+  const actuelle = listeCourses ?? [];
+  const vus = new Set(actuelle.map((c: any) => c.ingredient.toLowerCase()));
+  const reportes = [];
+  for (const c of await coursesEnAttente(supabase, semaine)) {
+    const cle = c.ingredient.toLowerCase();
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    reportes.push({ ingredient: c.ingredient, achete: false, manuel: c.manuel, created_at: c.created_at });
+  }
+  const liste = [...actuelle.filter((c: any) => !c.achete), ...reportes, ...actuelle.filter((c: any) => c.achete)];
+
   return {
     semaine_debut: semaine,
     recettes_planning: recettesPlanning,
     recettes_disponibles: toutesRecettes ?? [],
-    liste_courses: listeCourses ?? [],
+    liste_courses: liste,
   };
 }
 
@@ -137,11 +169,27 @@ servir(async (req: Request) => {
         await regenererListeCourses(supabase, semaine);
       } else if (body.type === "cocher_course") {
         if (!body.ingredient) throw new Error("ingredient manquant");
-        await supabase
+        const achete = !!body.achete;
+        const { data: modifies, error } = await supabase
           .from("orga_liste_courses")
-          .update({ achete: !!body.achete })
+          .update({ achete })
           .eq("semaine_debut", semaine)
-          .eq("ingredient", body.ingredient);
+          .eq("ingredient", body.ingredient)
+          .select("id");
+        if (error) throw error;
+        if (achete) {
+          const anciens = (await coursesEnAttente(supabase, semaine)).filter((c: any) => memeArticle(c.ingredient, body.ingredient));
+          // Un article reporté rejoint la semaine en cours : il reste visible, coché, et peut être décoché.
+          if (!modifies?.length && anciens.length) {
+            const premier = anciens.shift();
+            const { error: e } = await supabase.from("orga_liste_courses").update({ semaine_debut: semaine, achete: true }).eq("id", premier.id);
+            if (e) throw e;
+          }
+          if (anciens.length) {
+            const { error: e } = await supabase.from("orga_liste_courses").update({ achete: true }).in("id", anciens.map((c: any) => c.id));
+            if (e) throw e;
+          }
+        }
       } else if (body.type === "ajouter_courses") {
         // Un ou plusieurs articles (tableau ou texte avec un article par ligne).
         const brut: string[] = Array.isArray(body.ingredients) ? body.ingredients : String(body.ingredients ?? "").split("\n");
@@ -151,7 +199,8 @@ servir(async (req: Request) => {
           .filter((t) => t && !vus.has(t.toLowerCase()) && vus.add(t.toLowerCase()));
         if (!propres.length) throw new Error("aucun article à ajouter");
         const { data: existants } = await supabase.from("orga_liste_courses").select("ingredient").eq("semaine_debut", semaine);
-        const deja = new Set((existants ?? []).map((e: any) => e.ingredient.toLowerCase()));
+        const enAttente = await coursesEnAttente(supabase, semaine);
+        const deja = new Set([...(existants ?? []), ...enAttente].map((e: any) => e.ingredient.toLowerCase()));
         const lignes = propres.filter((t) => !deja.has(t.toLowerCase())).map((t) => ({ semaine_debut: semaine, ingredient: t, achete: false, manuel: true }));
         if (lignes.length) {
           const { error } = await supabase.from("orga_liste_courses").insert(lignes);
@@ -160,6 +209,8 @@ servir(async (req: Request) => {
       } else if (body.type === "supprimer_course") {
         if (!body.ingredient) throw new Error("ingredient manquant");
         await supabase.from("orga_liste_courses").delete().eq("semaine_debut", semaine).eq("ingredient", body.ingredient).eq("manuel", true);
+        const anciens = (await coursesEnAttente(supabase, semaine)).filter((c: any) => c.manuel && memeArticle(c.ingredient, body.ingredient));
+        if (anciens.length) await supabase.from("orga_liste_courses").delete().in("id", anciens.map((c: any) => c.id));
       } else {
         throw new Error(`Type d'action inconnu: ${body.type}`);
       }
