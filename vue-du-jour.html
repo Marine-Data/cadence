@@ -97,7 +97,6 @@
   }
   .section-label:first-of-type{ margin-top:0; }
 
-  /* ---- Rituel card ---- */
   .card{
     background: linear-gradient(160deg, var(--sheen) 0%, rgba(255,255,255,0) 50%), var(--night-card);
     border:1px solid var(--glass-border-night);
@@ -122,31 +121,10 @@
   .recap-heure{ font-size:10px; opacity:.5; font-family:'Space Mono', monospace; }
   .recap-regenerer{ font-size:11px; font-weight:700; color:var(--gold-bright); text-decoration:none; font-family:'Nunito Sans'; }
 
-  .ritual-card{ position:relative; overflow:hidden; }
   .lien-saisie{
     display:block; text-align:center; font-family:'Nunito Sans'; font-weight:700; font-size:12px;
     color:var(--gold-bright); text-decoration:none; margin:10px 0 4px 0; padding:6px;
   }
-  .ritual-card::before{
-    content:''; position:absolute; top:0; left:0; width:4px; height:100%;
-    background:var(--element-accent);
-  }
-  .ritual-theme{ font-family:'Nunito Sans'; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; opacity:.65; margin-left:6px; }
-  .ritual-title{ font-family:'Quicksand'; font-weight:700; font-size:18px; margin:5px 0 12px 6px; }
-  .ritual-meta{ display:flex; justify-content:space-between; align-items:center; margin-left:6px; }
-  .intensity{ display:flex; gap:5px; align-items:center; }
-  .intensity-label{ font-size:10.5px; opacity:.65; margin-right:3px; }
-  .intensity-dot{
-    width:8px; height:8px; border-radius:50%;
-    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.4), rgba(128,128,128,.25) 70%);
-    box-shadow: inset 0 1px 1px rgba(0,0,0,.2);
-  }
-  .intensity-dot.on{
-    background: radial-gradient(circle at 32% 28%, #fff, var(--gold-bright) 55%, var(--gold) 100%);
-    box-shadow: 0 1px 3px rgba(0,0,0,.35);
-  }
-  .ritual-time{ font-family:'Space Mono', monospace; font-weight:700; font-size:13.5px; color:var(--gold-bright); }
-  .ritual-time-label{ font-size:9.5px; opacity:.6; display:block; text-align:right; font-family:'Nunito Sans'; }
 
   /* ---- Corrélation personnelle ---- */
   .correlation-card{ position:relative; overflow:hidden; }
@@ -275,13 +253,6 @@
   .vue-choix{ display:none; gap:8px; padding:0 0 14px; }
   .vue-choix.ouvert{ display:flex; }
   .vue-choix button{ flex:1; min-height:48px; border-radius:13px; border:1px solid rgba(128,128,128,.45); background:rgba(128,128,128,.12); color:inherit; font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; }
-  .geste-card{ position:relative; overflow:hidden; margin-bottom:14px; padding:20px; }
-  .geste-card::before{ content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--gold-bright); }
-  .geste-nom{ font-size:13px; opacity:.75; font-family:'Nunito Sans',sans-serif; }
-  .geste-titre{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:22px; line-height:1.3; margin:4px 0 6px; }
-  .geste-quand{ font-size:14px; opacity:.8; font-family:'Nunito Sans',sans-serif; }
-  .geste-fait{ margin-top:14px; width:100%; min-height:48px; border:0; border-radius:14px; background:var(--gold-bright); color:#1c1b30; font:700 16px 'Nunito Sans',sans-serif; cursor:pointer; }
-  .geste-card.fait .geste-fait{ background:rgba(128,128,128,.2); color:inherit; }
   .vue-statut{ font-size:14px; padding:0 0 12px; font-family:'Nunito Sans',sans-serif; }
   .vue-statut:empty{ display:none; }
   .tout-voir{ margin-top:16px; }
@@ -303,13 +274,6 @@
     </div>
 
     <!-- Accueil : des informations, aucune question. Tout ce qui se complète est facultatif. -->
-    <div class="card geste-card" id="geste-card" aria-live="polite">
-      <div class="geste-nom" id="geste-nom">Ton petit geste du jour</div>
-      <div class="geste-titre" id="geste-titre">…</div>
-      <div class="geste-quand" id="geste-quand"></div>
-      <button class="geste-fait" id="geste-fait" onclick="basculerGeste()" hidden>C'est fait</button>
-    </div>
-
     <div class="card vue-card">
       <div class="vue-ligne"><span class="vue-ico" aria-hidden="true">📅</span><span class="vue-corps"><span class="vue-nom">Prochain rendez-vous</span><span class="vue-val" id="vue-rdv">…</span></span></div>
       <a class="vue-ligne" href="repas.html"><span class="vue-ico" aria-hidden="true">🥣</span><span class="vue-corps"><span class="vue-nom">Idée repas</span><span class="vue-val" id="vue-repas">…</span></span><span class="vue-act">voir</span></a>
@@ -338,23 +302,6 @@
       </div>
     </div>
 
-    <div class="section-label">Ton rituel du jour</div>
-    <div class="card ritual-card" id="ritual-card">
-      <span class="ritual-theme" id="ritual-theme">…</span>
-      <div class="ritual-title" id="ritual-title">Chargement du rituel…</div>
-      <div class="ritual-meta">
-        <div class="intensity">
-          <span class="intensity-label">Palier</span>
-          <span class="intensity-dot" id="dot-1"></span>
-          <span class="intensity-dot" id="dot-2"></span>
-          <span class="intensity-dot" id="dot-3"></span>
-        </div>
-        <div>
-          <span class="ritual-time" id="ritual-time">—</span>
-          <span class="ritual-time-label" id="ritual-time-label"></span>
-        </div>
-      </div>
-    </div>
     <a href="saisie-manuelle.html" class="lien-saisie">Faire ma saisie du jour →</a>
 
     <div class="section-label">Météo</div>
@@ -441,46 +388,6 @@
     return new Date(iso).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris' });
   }
 
-  function renderRituel(rituel){
-    const themeEl = document.getElementById('ritual-theme');
-    const titleEl = document.getElementById('ritual-title');
-    const timeEl = document.getElementById('ritual-time');
-    const timeLabelEl = document.getElementById('ritual-time-label');
-
-    if (!rituel){
-      themeEl.textContent = '—';
-      titleEl.textContent = "Pas de rituel calculé pour aujourd'hui";
-      timeEl.textContent = '—';
-      timeLabelEl.textContent = '';
-      return;
-    }
-
-    themeEl.textContent = rituel.theme;
-    titleEl.textContent = `${rituel.duree_minutes_requise} min · palier ${rituel.palier}`;
-
-    for (let i = 1; i <= 3; i++){
-      document.getElementById(`dot-${i}`).classList.toggle('on', i <= rituel.palier);
-    }
-
-    if (rituel.creneau_debut && rituel.creneau_fin){
-      timeEl.textContent = `${formatHeure(rituel.creneau_debut)} → ${formatHeure(rituel.creneau_fin)}`;
-      timeLabelEl.textContent = 'créneau libre détecté';
-    } else {
-      timeEl.textContent = 'Aucun créneau libre';
-      timeLabelEl.textContent = "aujourd'hui";
-    }
-
-    // petite note discrète sur la raison du palier, sous le titre
-    if (rituel.raison_palier){
-      document.getElementById('note-palier')?.remove();
-      const note = document.createElement('div');
-      note.id = 'note-palier';
-      note.style.cssText = 'font-size:11px; opacity:.55; margin:-6px 0 10px 6px; font-family:"Nunito Sans";';
-      note.textContent = rituel.raison_palier;
-      titleEl.insertAdjacentElement('afterend', note);
-    }
-  }
-
   // Élément chinois du moment (calculé côté serveur) : avant, « Semaine du Feu » était écrit en dur.
   const COULEURS_ELEMENT = { bois:'#4f8a5b', feu:'#c94f3a', terre:'#b5843c', metal:'#8a94a6', eau:'#3a6fb0' };
   function renderElement(element, label){
@@ -536,16 +443,12 @@
       const data = await res.json();
       if (data.error) throw new Error(data.error);
 
-      renderGeste(data.rituel);
       renderProchainRdv(data.creneaux_occupes || []);
       renderElement(data.element, data.element_label);
-      renderRituel(data.rituel);
       renderAgenda(data.creneaux_occupes || [], data.creneaux_libres || []);
     } catch (err) {
       console.error('Erreur de chargement Cadence :', err);
-      document.getElementById('geste-titre').textContent = 'Indisponible pour le moment';
       document.getElementById('vue-rdv').textContent = 'Agenda indisponible';
-      document.getElementById('ritual-title').textContent = 'Impossible de charger le rituel — réessaie plus tard';
       document.getElementById('agenda-list').innerHTML = '<div class="agenda-row libre"><span class="agenda-label libre-label">Agenda indisponible</span></div>';
     }
   }
@@ -828,41 +731,7 @@
   }
 
   // ---- Accueil ----
-  // Un geste concret, choisi d'office : rien à décider. [palier 1, palier 2, palier 3]
-  const GESTES = {
-    'Énergie': ['Ouvre la fenêtre et étire-toi', 'Sors marcher', 'Mets ta musique et bouge'],
-    'Récupération': ['Allonge-toi, sans téléphone', 'Étire-toi au sol', 'Fais une balade tranquille'],
-    'Focus': ['Range ton bureau', 'Range ton bureau, en musique', 'Lis, téléphone dans une autre pièce'],
-  };
-  const CLE_GESTE = 'cadence-geste-fait';
   const el = (id) => document.getElementById(id);
-
-  function gesteFait(){ try { return localStorage.getItem(CLE_GESTE) === todayISO; } catch (e){ return false; } }
-
-  function renderGeste(rituel){
-    const gestes = rituel && GESTES[rituel.theme];
-    el('geste-fait').hidden = !gestes;
-    if (!gestes){ el('geste-titre').textContent = 'Rien de prévu, profite'; el('geste-quand').textContent = ''; return; }
-    el('geste-titre').textContent = gestes[Math.min(Math.max(rituel.palier, 1), 3) - 1];
-    const maintenant = new Date();
-    let quand = `${rituel.duree_minutes_requise} min`;
-    if (rituel.creneau_debut && new Date(rituel.creneau_debut) > maintenant) quand += `, tu es libre à ${formatHeure(rituel.creneau_debut)}`;
-    else if (rituel.creneau_fin && new Date(rituel.creneau_fin) - maintenant >= rituel.duree_minutes_requise * 60000) quand += ', tu es libre maintenant';
-    el('geste-quand').textContent = quand;
-    afficherGesteFait();
-  }
-
-  function afficherGesteFait(){
-    const fait = gesteFait();
-    el('geste-card').classList.toggle('fait', fait);
-    el('geste-nom').textContent = fait ? 'Bravo, c\'est fait ✨' : 'Ton petit geste du jour';
-    el('geste-fait').textContent = fait ? 'Annuler' : 'C\'est fait';
-  }
-
-  function basculerGeste(){
-    try { gesteFait() ? localStorage.removeItem(CLE_GESTE) : localStorage.setItem(CLE_GESTE, todayISO); } catch (e){}
-    afficherGesteFait();
-  }
 
   let rdvDuJour = [];
   function renderProchainRdv(occupes){
@@ -921,7 +790,6 @@
     try {
       renderEtat(await lire('checkin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }));
       ouvrirChoix(type, false);
-      chargerVueDuJour(); // le geste s'adapte à ce qui vient d'être noté
     } catch (err){
       console.error(err);
       el('vue-statut').textContent = 'Pas enregistré. Réessaie dans un instant.';
