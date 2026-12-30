@@ -257,9 +257,6 @@
   .vue-choix button{ flex:1; min-height:48px; border-radius:13px; border:1px solid rgba(128,128,128,.45); background:rgba(128,128,128,.12); color:inherit; font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; }
   .vue-statut{ font-size:14px; padding:0 0 12px; font-family:'Nunito Sans',sans-serif; }
   .vue-statut:empty{ display:none; }
-  .tout-voir{ margin-top:16px; }
-  .tout-voir > summary{ cursor:pointer; list-style:none; text-align:center; min-height:48px; padding:14px; font:700 14px 'Nunito Sans',sans-serif; opacity:.85; }
-  .tout-voir > summary::-webkit-details-marker{ display:none; }
   .phone :focus-visible{ outline:3px solid var(--gold-bright); outline-offset:2px; }
 </style>
 </head>
@@ -293,19 +290,30 @@
       <div class="vue-statut" id="vue-statut" role="status"></div>
     </div>
 
-    <details class="tout-voir" id="tout-voir">
-    <summary>Voir le reste de ma journée</summary>
-
-    <div class="section-label">Ton récap du matin</div>
-    <div class="card recap-card" id="recap-card">
-      <div class="recap-texte" id="recap-texte">Préparation de ton récap…</div>
-      <div class="recap-footer" id="recap-footer" style="display:none;">
-        <span class="recap-heure" id="recap-heure"></span>
-        <a href="#" class="recap-regenerer" id="recap-regenerer" onclick="chargerRecap(true); return false;">Régénérer</a>
-      </div>
+    <div class="section-label">Agenda</div>
+    <div class="agenda-list" id="agenda-list">
+      <div class="agenda-row libre"><span class="agenda-label libre-label">Chargement de l'agenda…</span></div>
     </div>
 
-    <a href="saisie-manuelle.html" class="lien-saisie">Faire ma saisie du jour →</a>
+    <div class="section-label">Tâches</div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="ajout-tache-row">
+        <input type="text" class="field-input" id="nouvelle-tache-titre" placeholder="Ajouter une tâche…">
+        <button class="btn-mini" onclick="creerTache()">+</button>
+      </div>
+      <div class="ajout-tache-options">
+        <select class="field-input field-input-mini" id="nouvelle-tache-priorite">
+          <option value="normale">Normale</option>
+          <option value="haute">Haute</option>
+          <option value="basse">Basse</option>
+        </select>
+        <input type="date" class="field-input field-input-mini" id="nouvelle-tache-echeance">
+      </div>
+      <div class="status-line" id="status-tache"></div>
+    </div>
+    <div class="task-list" id="task-list">
+      <div class="status-line">Chargement…</div>
+    </div>
 
     <div class="section-label">Météo</div>
     <div class="card weather-card">
@@ -332,37 +340,23 @@
       </div>
     </div>
 
-    <div class="section-label">Agenda</div>
-    <div class="agenda-list" id="agenda-list">
-      <div class="agenda-row libre"><span class="agenda-label libre-label">Chargement de l'agenda…</span></div>
+    <div class="section-label">Ton récap du matin</div>
+    <div class="card recap-card" id="recap-card">
+      <div class="recap-texte" id="recap-texte">Préparation de ton récap…</div>
+      <div class="recap-footer" id="recap-footer" style="display:none;">
+        <span class="recap-heure" id="recap-heure"></span>
+        <a href="#" class="recap-regenerer" id="recap-regenerer" onclick="chargerRecap(true); return false;">Régénérer</a>
+      </div>
     </div>
 
-    <div class="section-label">Tâches</div>
-    <div class="card" style="margin-bottom:14px;">
-      <div class="ajout-tache-row">
-        <input type="text" class="field-input" id="nouvelle-tache-titre" placeholder="Ajouter une tâche…">
-        <button class="btn-mini" onclick="creerTache()">+</button>
-      </div>
-      <div class="ajout-tache-options">
-        <select class="field-input field-input-mini" id="nouvelle-tache-priorite">
-          <option value="normale">Normale</option>
-          <option value="haute">Haute</option>
-          <option value="basse">Basse</option>
-        </select>
-        <input type="date" class="field-input field-input-mini" id="nouvelle-tache-echeance">
-      </div>
-      <div class="status-line" id="status-tache"></div>
-    </div>
-    <div class="task-list" id="task-list">
-      <div class="status-line">Chargement…</div>
-    </div>
+    <a href="saisie-manuelle.html" class="lien-saisie">Faire ma saisie du jour →</a>
 
     <div class="section-label">Corrélation personnelle <span style="opacity:.5; font-weight:400; text-transform:none;">(basée sur tes vrais check-ins)</span></div>
     <div class="card correlation-card" id="correlation-card">
       <div class="correlation-texte" id="correlation-texte">Chargement…</div>
       <div class="correlation-progress" id="correlation-progress" style="display:none;"></div>
     </div>
-    </details>
+
   </div>
 
   <div class="bottom-nav">
@@ -809,12 +803,16 @@
     }
   }
 
-  // Le reste ne se charge qu'à l'ouverture : pas de demande de localisation au démarrage.
-  el('tout-voir').addEventListener('toggle', () => {
-    chargerCorrelation();
-    chargerTaches();
-    demarrerGeolocalisation();
-  }, { once: true });
+  // Pas de demande de localisation à l'ouverture : la météo se charge seule si elle est déjà
+  // autorisée ; sinon un lien permet de l'activer.
+  async function demarrerMeteoEtRecap(){
+    let permission = 'prompt';
+    try { permission = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e){}
+    if (permission === 'granted'){ demarrerGeolocalisation(); return; }
+    document.getElementById('weather-temp').textContent = '—';
+    document.getElementById('weather-desc').innerHTML = 'Météo non activée. <a href="#" onclick="chargerMeteo(); return false;" style="color:var(--gold-bright); font-weight:700;">Afficher la météo</a>';
+    chargerRecap(false);
+  }
 
   // Démarrage : en fin de script, une fois toutes les constantes déclarées
   // (avant, sans géolocalisation, le récap plantait car appelé trop tôt).
@@ -823,6 +821,9 @@
   chargerVueDuJour();
   chargerRepasEtCourses();
   chargerEtat();
+  chargerTaches();
+  demarrerMeteoEtRecap();
+  chargerCorrelation();
 </script>
 
 </body>
