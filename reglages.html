@@ -224,6 +224,30 @@
     }
   }
 
+  // Heure de la dernière synchro réussie de chaque agenda (elle se fait seule toutes les heures).
+  function texteSynchro(iso){
+    if (!iso) return 'Pas encore synchronisé';
+    const d = new Date(iso), jour = (x) => x.toLocaleDateString('fr-FR');
+    const heure = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    if (jour(d) === jour(new Date())) return `Aujourd'hui à ${heure}`;
+    if (jour(d) === jour(new Date(Date.now() - 864e5))) return `Hier à ${heure}`;
+    return `Le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${heure}`;
+  }
+
+  async function chargerSynchro(){
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-agenda?etat=1`, { headers: AUTH_HEADERS });
+      if (!res.ok) throw new Error('Erreur ' + res.status);
+      const { etat } = await res.json();
+      document.getElementById('sync-outlook').textContent = texteSynchro(etat.outlook);
+      document.getElementById('sync-gmail').textContent = texteSynchro(etat.gmail);
+    } catch (err){
+      document.getElementById('sync-outlook').textContent = 'Heure indisponible';
+      document.getElementById('sync-gmail').textContent = 'Heure indisponible';
+      console.error('Erreur de chargement synchro :', err);
+    }
+  }
+
   async function resynchroniser(){
     const btn = document.getElementById('btn-sync');
     const status = document.getElementById('status-sync');
@@ -237,8 +261,8 @@
 
       const outlook = data.summary?.outlook;
       const gmail = data.summary?.gmail;
-      document.getElementById('sync-outlook').textContent = outlook?.error ? '⚠ erreur' : `${outlook?.count ?? 0} créneaux`;
-      document.getElementById('sync-gmail').textContent = gmail?.error ? '⚠ erreur' : `${gmail?.count ?? 0} créneaux`;
+      document.getElementById('sync-outlook').textContent = outlook?.error ? '⚠ erreur' : texteSynchro(data.synced_at);
+      document.getElementById('sync-gmail').textContent = gmail?.error ? '⚠ erreur' : texteSynchro(data.synced_at);
 
       const erreur = outlook?.error || gmail?.error;
       if (erreur){
@@ -258,6 +282,7 @@
   }
 
   chargerReglages();
+  chargerSynchro();
 </script>
 
 </body>

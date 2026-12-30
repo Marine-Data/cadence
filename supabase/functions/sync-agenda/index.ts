@@ -30,6 +30,7 @@ interface Creneau {
   date_debut: string;
   date_fin: string;
   toute_la_journee: boolean;
+  derniere_synchro?: string;
 }
 
 function offsetParis(dateISO: string): string {
@@ -174,6 +175,20 @@ servir(async (req: Request) => {
   const debutRequete = Date.now();
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
+  // ?etat=1 : heure de la dernière synchro réussie de chaque agenda, sans rien relancer (page Réglages).
+  if (new URL(req.url).searchParams.get("etat")) {
+    const etat: Record<string, string | null> = {};
+    for (const source of ["outlook", "gmail"]) {
+      const { data, error } = await supabase.from("orga_creneaux_agenda").select("derniere_synchro")
+        .eq("source", source).order("derniere_synchro", { ascending: false }).limit(1);
+      if (error) {
+        return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
+      }
+      etat[source] = data?.[0]?.derniere_synchro ?? null;
+    }
+    return new Response(JSON.stringify({ etat }), { headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
+  }
+
   const outlookUrl = Deno.env.get("OUTLOOK_ICS_URL");
   const gmailUrl = Deno.env.get("GMAIL_ICS_URL");
 
@@ -189,6 +204,9 @@ servir(async (req: Request) => {
       const deadline = debutRequete + BUDGET_MS;
       const { slots: slotsBruts, tronque, nbVevents } = extractBusySlots(icsText, source, deadline, diag);
       const { deduped: slots, doublons } = dedupeSlots(slotsBruts);
+      // Rafraîchi à chaque passage, même quand aucun rendez-vous n'a changé.
+      const maintenant = new Date().toISOString();
+      for (const s of slots) s.derniere_synchro = maintenant;
 
       const { data: existantes } = await supabase.from("orga_creneaux_agenda").select("id, uid_evenement, date_debut").eq("source", source);
       const slotsAvecUid = slots.filter((s) => s.uid_evenement !== null);
