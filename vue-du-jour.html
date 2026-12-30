@@ -278,6 +278,7 @@
       <div class="vue-ligne"><span class="vue-ico" aria-hidden="true">📅</span><span class="vue-corps"><span class="vue-nom">Prochain rendez-vous</span><span class="vue-val" id="vue-rdv">…</span></span></div>
       <a class="vue-ligne" href="repas.html"><span class="vue-ico" aria-hidden="true">🥣</span><span class="vue-corps"><span class="vue-nom">Idée repas</span><span class="vue-val" id="vue-repas">…</span></span><span class="vue-act">voir</span></a>
       <a class="vue-ligne" href="repas.html#courses-card"><span class="vue-ico" aria-hidden="true">🛒</span><span class="vue-corps"><span class="vue-nom">Courses</span><span class="vue-val" id="vue-courses">…</span></span><span class="vue-act">voir</span></a>
+      <a class="vue-ligne" href="saisie-manuelle.html#cycle-date"><span class="vue-ico" aria-hidden="true">🌸</span><span class="vue-corps"><span class="vue-nom">Cycle</span><span class="vue-val" id="vue-cycle">…</span><span class="vue-nom" id="vue-cycle-suite"></span></span><span class="vue-act" id="act-cycle"></span></a>
       <button class="vue-ligne" onclick="ouvrirChoix('energie')" aria-expanded="false" id="ligne-energie"><span class="vue-ico" aria-hidden="true">🔋</span><span class="vue-corps"><span class="vue-nom">Énergie</span><span class="vue-val" id="vue-energie">…</span></span><span class="vue-act" id="act-energie"></span></button>
       <div class="vue-choix" id="choix-energie">
         <button onclick="noter('energie',25)">À plat</button><button onclick="noter('energie',55)">Ça va</button><button onclick="noter('energie',85)">En forme</button>
@@ -771,12 +772,26 @@
       el('act-' + nom).textContent = texte ? 'modifier' : 'compléter';
     };
     poser('energie', e && (e.valeur_energie < 40 ? 'À plat' : e.valeur_energie < 70 ? 'Ça va' : 'En forme'));
+    renderCycle(etat.phase_cycle, etat.date);
     poser('sommeil', s && SOMMEIL[s.jugement]);
+  }
+
+  const PHASES = { regles: 'règles', folliculaire: 'phase folliculaire', ovulation: 'ovulation', luteale: 'phase lutéale' };
+  function renderCycle(c, date){
+    const connu = !!(c && c.phase);
+    el('vue-cycle').textContent = connu ? `Jour ${c.jour_cycle}, ${PHASES[c.phase] || c.phase}` : 'Pas noté';
+    el('vue-cycle').classList.toggle('vide', !connu);
+    el('act-cycle').textContent = connu ? 'modifier' : 'compléter';
+    if (!connu){ el('vue-cycle-suite').textContent = ''; return; }
+    // Prochaines règles : une estimation, d'après la longueur de cycle enregistrée.
+    const prochaines = new Date(`${date}T12:00:00Z`);
+    prochaines.setUTCDate(prochaines.getUTCDate() + c.longueur_cycle - c.jour_cycle + 1);
+    el('vue-cycle-suite').textContent = 'Prochaines règles vers le ' + prochaines.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
   }
 
   async function chargerEtat(){
     try { renderEtat(await lire('checkin')); }
-    catch (err){ console.error(err); el('vue-energie').textContent = el('vue-sommeil').textContent = 'Indisponible'; }
+    catch (err){ console.error(err); el('vue-cycle').textContent = el('vue-energie').textContent = el('vue-sommeil').textContent = 'Indisponible'; }
   }
 
   function ouvrirChoix(nom, force){
